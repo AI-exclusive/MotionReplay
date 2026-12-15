@@ -1,4 +1,4 @@
-﻿workflows:
+workflows:
   ios-unsigned:
     name: MotionReplay unsigned IPA
     instance_type: mac_mini_m2
@@ -25,6 +25,10 @@
             build
           APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'MotionReplay.app' -print -quit)"
           test -n "$APP_PATH"
+          # Ad-hoc sign with the HealthKit entitlement template so AltStore/SideStore
+          # can provision that capability for the app when re-signing with a free Apple ID.
+          codesign --force --sign - --entitlements Config/MotionReplay.entitlements "$APP_PATH"
+          codesign -d --entitlements :- "$APP_PATH" 2>&1 | grep -q 'com.apple.developer.healthkit'
           rm -rf out Payload
           mkdir -p Payload out
           cp -R "$APP_PATH" Payload/MotionReplay.app
