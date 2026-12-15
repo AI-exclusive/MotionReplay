@@ -1,0 +1,34 @@
+﻿workflows:
+  ios-unsigned:
+    name: MotionReplay unsigned IPA
+    instance_type: mac_mini_m2
+    max_build_duration: 40
+    environment:
+      xcode: latest
+      vars:
+        XCODE_PROJECT: "MotionReplay.xcodeproj"
+        XCODE_SCHEME: "MotionReplay"
+    scripts:
+      - name: Build unsigned IPA
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          xcodebuild \
+            -project "$XCODE_PROJECT" \
+            -scheme "$XCODE_SCHEME" \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          APP_PATH="$(find build/Build/Products/Release-iphoneos -maxdepth 1 -name 'MotionReplay.app' -print -quit)"
+          test -n "$APP_PATH"
+          rm -rf out Payload
+          mkdir -p Payload out
+          cp -R "$APP_PATH" Payload/MotionReplay.app
+          zip -qr out/MotionReplay-unsigned.ipa Payload
+          ls -lh out
+    artifacts:
+      - out/MotionReplay-unsigned.ipa
