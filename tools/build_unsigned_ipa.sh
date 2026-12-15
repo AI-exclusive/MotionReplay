@@ -31,6 +31,10 @@ if [[ -z "$APP_PATH" ]]; then
   exit 1
 fi
 
+# 用 ad-hoc 签名把能力模板嵌入 IPA，AltStore/SideStore 重签时会按它申请 HealthKit 能力。
+codesign --force --sign - --entitlements Config/MotionReplay.entitlements "$APP_PATH"
+codesign -d --entitlements :- "$APP_PATH" 2>&1 | grep -q 'com.apple.developer.healthkit'
+
 mkdir -p Payload out
 cp -R "$APP_PATH" Payload/MotionReplay.app
 zip -qr out/MotionReplay-unsigned.ipa Payload
