@@ -306,7 +306,7 @@ final class HealthKitExporter {
                     distanceMeters: resultBase.distanceMeters,
                     steps: resultBase.steps,
                     activeEnergyKcal: resultBase.activeEnergyKcal,
-                    flightsAscended: resultBase.floorsAscended,
+                    flightsAscended: resultBase.flightsAscended,
                     routePointCount: locations.count,
                     wroteRoute: wroteRoute,
                     warnings: warnings
